@@ -25,7 +25,7 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- home */
-.page{max-width:1180px;margin:0 auto;padding:0 24px 40px}
+.page{max-width:1180px;margin:0 auto;padding:0 24px 108px}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}
 .brand{display:flex;align-items:center;gap:16px;min-width:0}
 .brand svg{display:block;width:92px;height:30px;flex:none}
@@ -73,7 +73,7 @@ button{cursor:pointer}
 .stats div:first-child{padding-left:0;border-left:0}
 .stats dt{font-family:var(--cs);font-weight:600;font-size:68px;line-height:1;letter-spacing:-.02em;font-variant-numeric:lining-nums}
 .stats dd{margin:4px 0 0;font-size:21px}
-.from{margin:0;padding-top:18px;border-top:1px solid var(--rule);max-width:44em;font-size:21px;line-height:1.46;text-wrap:pretty}
+.from{margin:0;padding-top:18px;border-top:1px solid var(--rule);max-width:44em;font-size:19px;line-height:1.46;text-wrap:pretty}
 .ft{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:36px;padding-top:16px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
 
 @media (max-width:860px){
@@ -87,7 +87,7 @@ button{cursor:pointer}
   .lede{font-size:20px}
   .go{flex:1 1 100%;justify-content:center}
   .stats dt{font-size:40px}.stats dd{font-size:17px}.stats div{padding:14px 12px 4px}
-  .from{font-size:19px}
+  .from{font-size:17px}
 }
 @media (max-width:480px){
   .hero h1{font-size:64px}
@@ -213,12 +213,10 @@ button{cursor:pointer}
     </section>
 
     <section class="band" id="about" aria-labelledby="fromT">
-      <h2 class="eyebrow" id="fromT" tabindex="-1">Where it comes from</h2>
+      <h2 class="eyebrow" id="fromT" tabindex="-1">Where the data comes from</h2>
       <p class="from">Everything is read from GitHub’s public API by your own browser. Nothing is sent anywhere else, and the only thing kept is a copy of the answer in this tab, so opening the same handle again is instant.</p>
     </section>
   </main>
-
-  <footer class="ft"><span>Public GitHub data · vllm-project/vllm</span><span>vLLM community recap</span></footer>
 </div>
 
 <div class="lv" id="lv" hidden>
@@ -535,7 +533,10 @@ function makeEngine(canvas) {
     function paintWash(g, w, h, u, dir) {
       rr = mul32(dir === 'h' ? 71 : 70); HAIR = Math.max(1.2, u * 1.6);
       var F = (dir === 'h' ? w : h) * .2, st = 15 * u, x, y;
-      g.fillStyle = 'rgba(12,18,34,.94)'; if (dir === 'h') g.fillRect(0, 0, w - F, h); else g.fillRect(0, F, w, h - F);
+      // the flat coat under the strokes fades out across the ragged edge, so no straight line is left where it stops
+      var a0 = dir === 'h' ? w - F * 1.15 : F * 1.15, a1 = dir === 'h' ? w - F * .1 : F * .1, fg = dir === 'h' ? g.createLinearGradient(a0, 0, a1, 0) : g.createLinearGradient(0, a0, 0, a1), q;
+      for (q = 0; q <= 8; q++) { var tq = q / 8; fg.addColorStop(tq, 'rgba(12,18,34,' + (.94 * (1 - tq * tq * (3 - 2 * tq))).toFixed(3) + ')'); }
+      g.fillStyle = fg; g.fillRect(0, 0, w, h);
       for (y = -st; y < h + st; y += st * .62) for (x = -st; x < w + st; x += st * 2.2) {
         var px = x + (rr() - .5) * st * 2, py = y + (rr() - .5) * st, t = dir === 'h' ? (w - px) / F : py / F;
         if (t < 0) continue;
